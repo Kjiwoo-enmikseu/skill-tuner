@@ -11,7 +11,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test",
     "demo": "node bin/skill-tuner.js scan examples/skills && node bin/skill-tuner.js route examples/skills --evals examples/evals.json",
     "report:demo": "node bin/skill-tuner.js route examples/skills --evals examples/evals.json --format html --output docs/demo-report.html --fail-on none"
   },
