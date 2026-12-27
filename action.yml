@@ -1,0 +1,76 @@
+name: skill-tuner
+description: Audit and benchmark Agent Skill catalogs (SKILL.md metadata budget, collisions, routing accuracy). Offline, zero dependencies.
+author: Kjiwoo-enmikseu
+branding:
+  icon: compass
+  color: orange
+
+inputs:
+  path:
+    description: 'Directory containing skill folders (or a single skill directory).'
+    required: false
+    default: '.'
+  evals:
+    description: 'Optional path to an eval JSON file. When set, runs the routing benchmark in addition to the static audit.'
+    required: false
+    default: ''
+  skill:
+    description: 'Target skill name when evals use the official skill-creator {"query","should_trigger"} format.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Fail the step on audit findings at or above this severity: error, warning, or none.'
+    required: false
+    default: 'error'
+  min-accuracy:
+    description: 'Fail the step if routing accuracy is below this value (0..1). Leave empty to disable.'
+    required: false
+    default: ''
+  overlap:
+    description: 'Minimum description cosine similarity to report colliding pairs.'
+    required: false
+    default: '0.2'
+  sarif-file:
+    description: 'Output path for the SARIF report (empty to skip). Upload with github/codeql-action/upload-sarif.'
+    required: false
+    default: 'skill-tuner.sarif'
+
+runs:
+  using: composite
+  steps:
+    - name: Run skill-tuner
+      shell: bash
+      env:
+        ST_PATH: ${{ inputs.path }}
+        ST_EVALS: ${{ inputs.evals }}
+        ST_SKILL: ${{ inputs.skill }}
+        ST_FAIL_ON: ${{ inputs.fail-on }}
+        ST_MIN_ACCURACY: ${{ inputs.min-accuracy }}
+        ST_OVERLAP: ${{ inputs.overlap }}
+        ST_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        CLI="$GITHUB_ACTION_PATH/bin/skill-tuner.js"
+        REPORT="skill-tuner-report.md"
+        EXTRA=()
+        if [ -n "$ST_SKILL" ]; then EXTRA+=(--skill "$ST_SKILL"); fi
+        if [ -n "$ST_MIN_ACCURACY" ]; then EXTRA+=(--min-accuracy "$ST_MIN_ACCURACY"); fi
+
+        if [ -n "$ST_EVALS" ]; then
+          node "$CLI" route "$ST_PATH" --evals "$ST_EVALS" --overlap "$ST_OVERLAP" --format markdown -o "$REPORT" --fail-on none "${EXTRA[@]}"
+          node "$CLI" route "$ST_PATH" --evals "$ST_EVALS" --overlap "$ST_OVERLAP" --format terminal --fail-on "$ST_FAIL_ON" "${EXTRA[@]}"
+          RC=$?
+        else
+          node "$CLI" scan "$ST_PATH" --overlap "$ST_OVERLAP" --format markdown -o "$REPORT" --fail-on none
+          node "$CLI" scan "$ST_PATH" --overlap "$ST_OVERLAP" --format terminal --fail-on "$ST_FAIL_ON"
+          RC=$?
+        fi
+
+        if [ -n "$ST_SARIF" ]; then
+          node "$CLI" scan "$ST_PATH" --overlap "$ST_OVERLAP" --format sarif -o "$ST_SARIF" --fail-on none
+        fi
+
+        if [ -n "$GITHUB_STEP_SUMMARY" ] && [ -f "$REPORT" ]; then
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $RC

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skill-tuner report — Agent Skill Catalog</title>
+<style>
+:root {
+  --paper: #f7f4ed; --card: #fdfcf9; --ink: #1e1c19; --muted: #6d675d; --line: #dcd6c8;
+  --rust: #b83a1e; --pine: #276749; --amber: #9c6b16;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, h3 { font-family: Georgia, "Iowan Old Style", "Times New Roman", "Songti SC", serif; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+h1 { font-size: 38px; margin: 0 0 8px; }
+h2 { font-size: 26px; margin: 48px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+h3 { font-size: 18px; margin: 20px 0 10px; }
+code, .mono { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: 0.88em; }
+.strong { font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+header.hero { padding: 56px 0 36px; border-bottom: 3px double var(--ink); }
+.eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rust); font-weight: 600; margin-bottom: 12px; }
+.lead { font-size: 16px; color: var(--muted); max-width: 720px; margin: 0; }
+nav.toc { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 24px; font-size: 13px; }
+nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--muted); padding-bottom: 2px; }
+nav.toc a:hover { color: var(--rust); border-color: var(--rust); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1px solid var(--line); background: var(--card); margin-top: 32px; }
+.kpi { padding: 20px 24px; border-right: 1px solid var(--line); }
+.kpi:last-child { border-right: none; }
+.kpi .val { font-family: Georgia, serif; font-size: 34px; display: block; margin-top: 4px; }
+.kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.kpi .sub { font-size: 12px; color: var(--muted); display: block; }
+.filters { display: flex; gap: 8px; margin-bottom: 12px; }
+.filters button { background: transparent; border: 1px solid var(--line); padding: 4px 12px; font-size: 12px; cursor: pointer; color: var(--ink); }
+.filters button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: 13.5px; }
+th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); border-bottom: 1px solid var(--line); background: #f0ece2; }
+td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border: 1px solid currentColor; font-weight: 600; }
+.b-error { color: var(--rust); } .b-warning { color: var(--amber); } .b-info { color: var(--muted); }
+.matrix-box { background: var(--card); border: 1px solid var(--line); padding: 20px; overflow-x: auto; }
+.matrix-svg { display: block; margin: 0 auto; font-family: ui-monospace, Consolas, monospace; }
+.mylabel { font-size: 11px; fill: #3d3932; }
+.pair-row { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.pair-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.arrow { color: var(--muted); }
+.pair-sim { margin-left: auto; font-family: Georgia, serif; font-size: 20px; color: var(--rust); }
+.stat-strip { display: flex; flex-wrap: wrap; border: 1px solid var(--line); background: var(--card); margin-bottom: 20px; }
+.stat-strip > div { padding: 16px 24px; border-right: 1px solid var(--line); }
+.stat-strip strong { font-family: Georgia, serif; font-size: 28px; display: block; }
+.stat-strip span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.note { background: #f3ecda; border-left: 3px solid var(--amber); padding: 12px 16px; font-size: 14px; }
+.ok-note { color: var(--pine); font-weight: 600; }
+.sugg-card { background: var(--card); border: 1px solid var(--line); padding: 20px; margin-bottom: 14px; }
+.sugg-item { padding: 10px 0; border-top: 1px dashed var(--line); }
+.sugg-item p { margin: 6px 0 2px; font-size: 13.5px; }
+.tag { display: inline-block; font-size: 10px; padding: 1px 6px; background: var(--ink); color: var(--paper); text-transform: uppercase; margin-right: 6px; }
+.proposed { background: #eef4ef; padding: 6px 10px; color: var(--pine); margin-top: 8px; }
+footer { margin: 64px 0 32px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Skill Catalog Report · skill-tuner</div>
+    <h1>Skill routing &amp; metadata audit</h1>
+    <p class="lead">Agents choose skills from metadata alone. This report measures how much your skill catalog costs on every turn, where descriptions collide, and how routing behaves on test prompts.</p>
+    <nav class="toc">
+      <a href="#findings">Static Audit</a>
+      <a href="#matrix">Collision Matrix</a>
+      <a href="#routing">Routing Benchmark</a>
+      <a href="#suggestions">Suggestions</a>
+    </nav>
+    <div class="kpis">
+      <div class="kpi"><span class="lbl">Skills scanned</span><span class="val">5</span><span class="sub">in catalog</span></div><div class="kpi"><span class="lbl">Metadata cost</span><span class="val">~387</span><span class="sub">tokens / turn (est.)</span></div><div class="kpi"><span class="lbl">Audit findings</span><span class="val">1 / 4</span><span class="sub">errors / warnings</span></div><div class="kpi"><span class="lbl">Routing accuracy</span><span class="val">80.0%</span><span class="sub">16/20 cases (catalog)</span></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="findings">
+    <h2>Static audit</h2>
+    <div class="filters">
+      <button class="active" data-filter="all">All (6)</button>
+      <button data-filter="error">Errors (1)</button>
+      <button data-filter="warning">Warnings (4)</button>
+      <button data-filter="info">Info (1)</button>
+    </div>
+    <table id="findings-table">
+      <thead><tr><th>Severity</th><th>Rule</th><th>Skill</th><th>Finding &amp; Fix</th><th>Line</th></tr></thead>
+      <tbody>
+      <tr data-sev="error">
+        <td><span class="badge b-error">error</span></td>
+        <td class="mono">ST08</td>
+        <td class="mono strong">equity-research</td>
+        <td><div>Referenced file &quot;references/valuation-guide.md&quot; does not exist in the skill directory.</div><div class="muted small" style="margin-top:4px">Fix the relative path or add the missing file to the skill bundle.</div></td>
+        <td class="mono small muted">10</td>
+      </tr>
+      <tr data-sev="warning">
+        <td><span class="badge b-warning">warning</span></td>
+        <td class="mono">ST04</td>
+        <td class="mono strong">data-pipeline</td>
+        <td><div>Description is very short (12 characters) — weak signal for reliable triggering.</div><div class="muted small" style="margin-top:4px">Add domain nouns and 3–6 concrete situations where it should fire.</div></td>
+        <td class="mono small muted">2</td>
+      </tr>
+      <tr data-sev="warning">
+        <td><span class="badge b-warning">warning</span></td>
+        <td class="mono">ST09</td>
+        <td class="mono strong">equity-research</td>
+        <td><div>Hardcoded personal path &quot;/Users/alice/&quot; found in SKILL.md.</div><div class="muted small" style="margin-top:4px">Use paths relative to the skill directory, environment variables, or `&lt;project&gt;` placeholders.</div></td>
+        <td class="mono small muted">11</td>
+      </tr>
+      <tr data-sev="warning">
+        <td><span class="badge b-warning">warning</span></td>
+        <td class="mono">ST04</td>
+        <td class="mono strong">mail-composer</td>
+        <td><div>Description is 656 characters — long descriptions dilute routing signal.</div><div class="muted small" style="margin-top:4px">Keep descriptions around 150–500 characters; drop generic filler.</div></td>
+        <td class="mono small muted">3</td>
+      </tr>
+      <tr data-sev="warning">
+        <td><span class="badge b-warning">warning</span></td>
+        <td class="mono">ST05</td>
+        <td class="mono strong">mail-composer</td>
+        <td><div>Description contains `&lt;` or `&gt;` characters, which fail official skill packaging validation.</div><div class="muted small" style="margin-top:4px">Remove angle brackets (e.g. write &quot;HTML tags&quot; instead of literal `&lt;div&gt;`).</div></td>
+        <td class="mono small muted">3</td>
+      </tr>
+      <tr data-sev="info">
+        <td><span class="badge b-info">info</span></td>
+        <td class="mono">ST10</td>
+        <td class="mono strong">mail-composer</td>
+        <td><div>Always-loaded metadata (name + description) costs ~147 estimated tokens per turn.</div><div class="muted small" style="margin-top:4px">Moderately heavy metadata; consider trimming synonym lists.</div></td>
+        <td class="mono small muted">3</td>
+      </tr></tbody>
+    </table>
+  </section>
+
+  <section id="matrix">
+    <h2>Description collision matrix</h2>
+    <p class="muted">Cosine similarity of TF-IDF vectors over skill metadata (name weighted 2x). Hover any cell for exact value. Darker cells indicate descriptions competing for the same prompts.</p>
+    <div class="matrix-box"><svg width="480" height="505" viewBox="0 0 480 505" class="matrix-svg" role="img" aria-label="Skill description similarity matrix"><rect x="210" y="245" width="46" height="46" fill="#c9c1b0"><title>data-pipeline vs data-pipeline: 1.000</title></rect><rect x="258" y="245" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>data-pipeline vs equity-research: 0.000</title></rect><rect x="306" y="245" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>data-pipeline vs landing-page-studio: 0.000</title></rect><rect x="354" y="245" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>data-pipeline vs mail-composer: 0.000</title></rect><rect x="402" y="245" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>data-pipeline vs ui-design-craft: 0.000</title></rect><rect x="210" y="293" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>equity-research vs data-pipeline: 0.000</title></rect><rect x="258" y="293" width="46" height="46" fill="#c9c1b0"><title>equity-research vs equity-research: 1.000</title></rect><rect x="306" y="293" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>equity-research vs landing-page-studio: 0.000</title></rect><rect x="354" y="293" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>equity-research vs mail-composer: 0.000</title></rect><rect x="402" y="293" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>equity-research vs ui-design-craft: 0.000</title></rect><rect x="210" y="341" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>landing-page-studio vs data-pipeline: 0.000</title></rect><rect x="258" y="341" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>landing-page-studio vs equity-research: 0.000</title></rect><rect x="306" y="341" width="46" height="46" fill="#c9c1b0"><title>landing-page-studio vs landing-page-studio: 1.000</title></rect><rect x="354" y="341" width="46" height="46" fill="rgba(184, 58, 30, 0.026)"><title>landing-page-studio vs mail-composer: 0.006</title></rect><rect x="402" y="341" width="46" height="46" fill="rgba(184, 58, 30, 0.470)"><title>landing-page-studio vs ui-design-craft: 0.234</title></rect><rect x="210" y="389" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>mail-composer vs data-pipeline: 0.000</title></rect><rect x="258" y="389" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>mail-composer vs equity-research: 0.000</title></rect><rect x="306" y="389" width="46" height="46" fill="rgba(184, 58, 30, 0.026)"><title>mail-composer vs landing-page-studio: 0.006</title></rect><rect x="354" y="389" width="46" height="46" fill="#c9c1b0"><title>mail-composer vs mail-composer: 1.000</title></rect><rect x="402" y="389" width="46" height="46" fill="rgba(184, 58, 30, 0.022)"><title>mail-composer vs ui-design-craft: 0.005</title></rect><rect x="210" y="437" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>ui-design-craft vs data-pipeline: 0.000</title></rect><rect x="258" y="437" width="46" height="46" fill="rgba(184, 58, 30, 0.000)"><title>ui-design-craft vs equity-research: 0.000</title></rect><rect x="306" y="437" width="46" height="46" fill="rgba(184, 58, 30, 0.470)"><title>ui-design-craft vs landing-page-studio: 0.234</title></rect><rect x="354" y="437" width="46" height="46" fill="rgba(184, 58, 30, 0.022)"><title>ui-design-craft vs mail-composer: 0.005</title></rect><rect x="402" y="437" width="46" height="46" fill="#c9c1b0"><title>ui-design-craft vs ui-design-craft: 1.000</title></rect><text x="198" y="268" text-anchor="end" class="mylabel">data-pipeline</text><text transform="translate(224, 235) rotate(-45)" text-anchor="start" class="mylabel">data-pipeline</text><text x="198" y="316" text-anchor="end" class="mylabel">equity-research</text><text transform="translate(272, 235) rotate(-45)" text-anchor="start" class="mylabel">equity-research</text><text x="198" y="364" text-anchor="end" class="mylabel">landing-page-studio</text><text transform="translate(320, 235) rotate(-45)" text-anchor="start" class="mylabel">landing-page-studio</text><text x="198" y="412" text-anchor="end" class="mylabel">mail-composer</text><text transform="translate(368, 235) rotate(-45)" text-anchor="start" class="mylabel">mail-composer</text><text x="198" y="460" text-anchor="end" class="mylabel">ui-design-craft</text><text transform="translate(416, 235) rotate(-45)" text-anchor="start" class="mylabel">ui-design-craft</text></svg></div>
+    <h3>Overlapping pairs (cosine ≥ 0.2)</h3>
+    
+      <div class="pair-row">
+        <div class="pair-head"><span class="mono strong">landing-page-studio</span><span class="arrow">↔</span><span class="mono strong">ui-design-craft</span><span class="pair-sim">0.234</span></div>
+        <div class="muted small">Shared: design, html, interface, land, page, web, website</div>
+        <div class="muted small">Distinct to A: studio, build, beautiful, homepage, product, create · Distinct to B: ui, craft, anti, template, anti-template, focus</div>
+      </div>
+  </section>
+
+  <section id="routing">
+    <h2>Routing benchmark</h2>
+    
+      <div class="stat-strip">
+        <div><strong>80.0%</strong><span>Accuracy</span></div>
+        <div><strong>100.0%</strong><span>Precision</span></div>
+        <div><strong>73.3%</strong><span>Recall</span></div>
+        <div><strong>84.6%</strong><span>F1</span></div>
+        <div><strong>0.14</strong><span>Threshold</span></div>
+      </div>
+      
+      <h3>Failed cases (4)</h3><table><thead><tr><th>Category</th><th>Query</th><th>Diagnosis</th></tr></thead><tbody><tr><td class="mono small">missed-trigger</td><td>帮我搭一个产品官网首页，要放定价卡片和客户评价</td><td>Expected &quot;landing-page-studio&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</td></tr><tr><td class="mono small">missed-trigger</td><td>帮我写一封委婉的催款邮件给客户</td><td>Expected &quot;mail-composer&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</td></tr><tr><td class="mono small">missed-trigger</td><td>帮我处理一下 CSV 数据的 ETL 清洗和定时同步</td><td>Expected &quot;data-pipeline&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</td></tr><tr><td class="mono small">missed-trigger</td><td>Set up an incremental ingestion job from Postgres to our warehouse</td><td>Expected &quot;data-pipeline&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</td></tr></tbody></table>
+    
+  </section>
+
+  <section id="suggestions">
+    <h2>Description tuning suggestions</h2>
+    
+      <div class="sugg-card">
+        <div class="mono strong" style="font-size:15px">data-pipeline</div>
+        <div class="muted small" style="margin:6px 0 10px">Current: Data things.</div>
+        <div class="sugg-item"><span class="tag">high</span> <span class="mono small">routing-failure</span><p>Expected &quot;data-pipeline&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</p></div><div class="sugg-item"><span class="tag">high</span> <span class="mono small">routing-failure</span><p>Expected &quot;data-pipeline&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</p></div>
+      </div>
+      <div class="sugg-card">
+        <div class="mono strong" style="font-size:15px">landing-page-studio</div>
+        <div class="muted small" style="margin:6px 0 10px">Current: Build and design beautiful landing pages, websites, homepages, and web interfaces for any product. Creates hero sections, features, pricing cards, call-to-action banners, and responsive layouts. Use for landing page design, website creation, marketing pages, and HTML/CSS web design.</div>
+        <div class="sugg-item"><span class="tag">medium</span> <span class="mono small">disambiguate-overlap</span><p>Description overlaps with &quot;ui-design-craft&quot; (cosine 0.2342). Shared terms: design, html, interface, land, page, web.</p><p class="muted small">Emphasize distinctive terms (studio, build, beautiful, homepage) in &quot;landing-page-studio&quot; and add an explicit boundary (e.g. &quot;Do NOT use for ...&quot; / &quot;不用于……&quot;) that defers to &quot;ui-design-craft&quot; when appropriate.</p></div><div class="sugg-item"><span class="tag">high</span> <span class="mono small">routing-failure</span><p>Expected &quot;landing-page-studio&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</p></div>
+      </div>
+      <div class="sugg-card">
+        <div class="mono strong" style="font-size:15px">mail-composer</div>
+        <div class="muted small" style="margin:6px 0 10px">Current: Write clear, polite, professional emails for &lt;subject&gt; lines, business outreach, customer support replies, meeting follow-ups, introductions, thank-you notes, apologies, status updates, reminders, scheduling requests, cover letters, resignation notes, feedback requests, stakeholder updates, newsletter drafts, partnership proposals, cold outreach messages, onboarding welcomes, and internal team announcements. Use whenever you want to draft, polish, shorten, translate, or reply to a message in a friendly yet concise tone that respects the recipient&#39;s time and clearly communicates the next action item, deadline, context, or question you want answered.</div>
+        <div class="sugg-item"><span class="tag">medium</span> <span class="mono small">trim-description</span><p>Description costs ~147 always-on metadata tokens per turn. Trim filler verbs and duplicated synonyms; keep distinctive domain nouns + trigger phrases.</p></div><div class="sugg-item"><span class="tag">high</span> <span class="mono small">routing-failure</span><p>Expected &quot;mail-composer&quot;, but no skill crossed threshold 0.14 (best data-pipeline scored 0).</p></div>
+      </div>
+      <div class="sugg-card">
+        <div class="mono strong" style="font-size:15px">ui-design-craft</div>
+        <div class="muted small" style="margin:6px 0 10px">Current: Anti-template web and interface design craft focused on subtraction, typography, and motif. Use when designing, redesigning, or polishing websites, landing pages, portfolios, or React/HTML frontends, or when the user asks to 「去 AI 味」, 「不要模板感」, &quot;make it look designed&quot;, or reference Awwwards-level visual craft. Not for backend API design or database schemas.</div>
+        <div class="sugg-item"><span class="tag">medium</span> <span class="mono small">disambiguate-overlap</span><p>Description overlaps with &quot;landing-page-studio&quot; (cosine 0.2342). Shared terms: design, html, interface, land, page, web.</p><p class="muted small">Emphasize distinctive terms (ui, craft, anti, template) in &quot;ui-design-craft&quot; and add an explicit boundary (e.g. &quot;Do NOT use for ...&quot; / &quot;不用于……&quot;) that defers to &quot;landing-page-studio&quot; when appropriate.</p></div>
+      </div>
+  </section>
+
+  <footer>
+    Generated locally by skill-tuner · Offline lexical router is a fast deterministic approximation; verify critical routing changes with <code>--llm</code> against your target model. Token counts are heuristic estimates.
+  </footer>
+</main>
+<script>
+(function() {
+  var btns = document.querySelectorAll('.filters button');
+  var rows = document.querySelectorAll('#findings-table tbody tr[data-sev]');
+  btns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      btns.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var f = btn.getAttribute('data-filter');
+      rows.forEach(function(r) { r.style.display = (f === 'all' || r.getAttribute('data-sev') === f) ? '' : 'none'; });
+    });
+  });
+})();
+</script>
+</body>
+</html>

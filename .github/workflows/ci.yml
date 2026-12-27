@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['20', '22']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run unit tests
+        run: npm test
+      - name: Smoke test CLI formats
+        run: |
+          node bin/skill-tuner.js scan examples/skills --fail-on none --format json > scan.json
+          node bin/skill-tuner.js scan examples/skills --fail-on none --format sarif > scan.sarif
+          node bin/skill-tuner.js route examples/skills --evals examples/evals.json --fail-on none --format html -o report.html
+        shell: bash

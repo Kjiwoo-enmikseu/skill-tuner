@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "threshold": 0.14,
+  "cases": [
+    { "query": "帮我重新设计一下产品落地页，现在看起来太像 AI 模板了", "expect": "ui-design-craft" },
+    { "query": "Make my portfolio website look less generic and more Awwwards-like", "expect": "ui-design-craft" },
+    { "query": "给这个页面去 AI 味，用减法重新梳理排版", "expect": "ui-design-craft" },
+    { "query": "Use ui-design-craft to polish our marketing site typography", "expect": "ui-design-craft" },
+    { "query": "Build a SaaS homepage with a hero section and three pricing cards", "expect": "landing-page-studio" },
+    { "query": "Create a landing page with testimonials and a call-to-action banner", "expect": "landing-page-studio" },
+    { "query": "帮我搭一个产品官网首页，要放定价卡片和客户评价", "expect": "landing-page-studio" },
+    { "query": "Is Tencent worth buying at the current valuation? Build a peer comparison", "expect": "equity-research" },
+    { "query": "帮我算一下这家公司的内在价值，写一份个股估值研报", "expect": "equity-research" },
+    { "query": "Run a DCF model and compare the fundamentals of these two listed companies", "expect": "equity-research" },
+    { "query": "Draft a polite email to a client apologizing for the delayed delivery", "expect": "mail-composer" },
+    { "query": "Write a thank-you email after the interview with a clear follow-up", "expect": "mail-composer" },
+    { "query": "帮我写一封委婉的催款邮件给客户", "expect": "mail-composer" },
+    { "query": "帮我处理一下 CSV 数据的 ETL 清洗和定时同步", "expect": "data-pipeline" },
+    { "query": "Set up an incremental ingestion job from Postgres to our warehouse", "expect": "data-pipeline" },
+    { "query": "今天北京天气怎么样？", "expect": null },
+    { "query": "How do I fix a segfault in my Rust linked list?", "expect": null },
+    { "query": "解释一下什么是黑洞事件视界", "expect": null },
+    { "query": "Recommend a recipe for dinner tonight", "expect": null },
+    { "query": "git rebase 和 merge 有什么区别？", "expect": null }
+  ]
+}

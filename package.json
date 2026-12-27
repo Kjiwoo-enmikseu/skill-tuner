@@ -1,0 +1,41 @@
+{
+  "name": "skill-tuner",
+  "version": "0.1.0",
+  "description": "Catalog-level routing benchmark, collision matrix, and static auditor for Agent Skills (SKILL.md). Offline by default, zero dependencies.",
+  "type": "module",
+  "bin": {
+    "skill-tuner": "./bin/skill-tuner.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node bin/skill-tuner.js scan examples/skills && node bin/skill-tuner.js route examples/skills --evals examples/evals.json",
+    "report:demo": "node bin/skill-tuner.js route examples/skills --evals examples/evals.json --format html --output docs/demo-report.html --fail-on none"
+  },
+  "keywords": [
+    "agent-skills",
+    "skill-md",
+    "claude-code",
+    "codex",
+    "llm",
+    "routing",
+    "eval",
+    "prompt-engineering",
+    "linter"
+  ],
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kjiwoo-enmikseu/skill-tuner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Kjiwoo-enmikseu/skill-tuner/issues"
+  },
+  "homepage": "https://github.com/Kjiwoo-enmikseu/skill-tuner#readme"
+}
