@@ -73,6 +73,8 @@ FAIL "Create a landing page with balanced typography and clean spacing"
 
 **这个例子说明了什么：** `ui-design-craft` 单独测试时有 **87.5%** 的触发准确率（这正是官方单技能测试看到的结果），但一旦把描述更宽泛的 `landing-page-studio` 放进同一个目录，准确率立刻跌到 **62.5%**——3 条本该属于它的提示词被隔壁技能抢走。只盯着一个技能改描述，永远发现不了这个问题。
 
+> **注意：** `examples/skills` 是刻意带有缺陷的测试夹具——`equity-research` 故意保留了失效的 `references/` 路径和硬编码个人路径，因此 `scan examples/skills` 按设计会报出 error（CLI 测试依赖这一点）。不要把它当成干净的技能样板。
+
 ---
 
 ## 在官方 `anthropics/skills` 上的实测结果

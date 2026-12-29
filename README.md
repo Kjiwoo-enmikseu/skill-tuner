@@ -84,6 +84,8 @@ FAIL "Design a new landing page for our portfolio website"
 
 **The lesson:** `ui-design-craft` passes **87.5%** when tested alone — the way single-skill eval loops test it — but drops to **62.5%** once `landing-page-studio` sits next to it in the catalog. Three queries that it would handle are stolen by the broader skill. Fixing `ui-design-craft` in isolation will not reveal that; testing the catalog does.
 
+> **Note:** `examples/skills` is a deliberately flawed test fixture — `equity-research` contains a broken `references/` path and a hardcoded personal path on purpose, so `scan examples/skills` reports errors by design (the CLI tests rely on this). Do not copy it as a clean skill template.
+
 ---
 
 ## Real-world dogfooding on `anthropics/skills`
