@@ -80,7 +80,7 @@ export function toTerminalReport(bundle, { color = true, section } = {}) {
     out.push(bold(`  Routing benchmark ${dim(`(${r.mode}, threshold ${r.threshold})`)}`));
     out.push(`  ${bold('Accuracy')} ${s.accuracy >= 0.85 ? green(pct(s.accuracy)) : s.accuracy >= 0.7 ? yellow(pct(s.accuracy)) : red(pct(s.accuracy))}   ${bold('F1')} ${pct(s.f1)}   ${bold('Precision')} ${pct(s.precision)}   ${bold('Recall')} ${pct(s.recall)}   ${dim(`(${s.correct}/${s.total})`)}`);
     if (r.mode === 'skill-creator' && r.summary.isolatedAccuracy !== null) {
-      out.push(`  ${dim(`Official skill-creator isolated accuracy: ${pct(r.summary.isolatedAccuracy)} vs catalog-context accuracy: ${pct(r.summary.accuracy)}`)}`);
+      out.push(`  ${dim(`Isolated (single-skill) accuracy: ${pct(r.summary.isolatedAccuracy)} vs catalog-context accuracy: ${pct(r.summary.accuracy)}`)}`);
     }
     if (r.unknownTargets?.length) {
       out.push(`  ${yellow('!')} ${yellow(`Eval references unknown skill names not found in scan: ${r.unknownTargets.join(', ')}`)}`);
@@ -235,7 +235,7 @@ export function toHtmlReport(bundle) {
         <div><strong>${pct(s.f1)}</strong><span>F1</span></div>
         <div><strong>${esc(routing.threshold)}</strong><span>Threshold</span></div>
       </div>
-      ${routing.mode === 'skill-creator' && s.isolatedAccuracy !== null ? `<p class="note">Official skill-creator isolated test accuracy: <strong>${pct(s.isolatedAccuracy)}</strong> — in multi-skill catalog context: <strong>${pct(s.accuracy)}</strong>. Skills that pass alone can lose to competing skills when installed together.</p>` : ''}
+      ${routing.mode === 'skill-creator' && s.isolatedAccuracy !== null ? `<p class="note">Isolated (single-skill) test accuracy: <strong>${pct(s.isolatedAccuracy)}</strong> — in multi-skill catalog context: <strong>${pct(s.accuracy)}</strong>. Skills that pass alone can lose to competing skills when installed together.</p>` : ''}
       ${routing.failures.length ? `<h3>Failed cases (${routing.failures.length})</h3><table><thead><tr><th>Category</th><th>Query</th><th>Diagnosis</th></tr></thead><tbody>${routing.failures.map((f) => `<tr><td class="mono small">${esc(f.category)}</td><td>${esc(f.query)}</td><td>${esc(f.diagnosis)}</td></tr>`).join('')}</tbody></table>` : '<p class="ok-note">All routing cases passed.</p>'}
     `;
   }

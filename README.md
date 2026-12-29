@@ -71,7 +71,7 @@ Output (real, unedited numbers):
 
 ```text
 Accuracy 62.5%   F1 57.1%   Precision 100.0%   Recall 40.0%   (5/8)
-Official skill-creator isolated accuracy: 87.5% vs catalog-context accuracy: 62.5%
+Isolated (single-skill) accuracy: 87.5% vs catalog-context accuracy: 62.5%
 
 Failed cases (3)
 FAIL "Create a landing page with balanced typography and clean spacing"
@@ -81,6 +81,8 @@ FAIL "Polish our landing page layout with an editorial visual hierarchy"
 FAIL "Design a new landing page for our portfolio website"
        Should trigger "ui-design-craft", but "landing-page-studio" won (score 0.5672 vs target 0.4574).
 ```
+
+**Note:** This is a small synthetic scenario built from the sample skill fixtures above to illustrate the failure mode — it is not a benchmark of any real harness's routing accuracy.
 
 **The lesson:** `ui-design-craft` passes **87.5%** when tested alone — the way single-skill eval loops test it — but drops to **62.5%** once `landing-page-studio` sits next to it in the catalog. Three queries that it would handle are stolen by the broader skill. Fixing `ui-design-craft` in isolation will not reveal that; testing the catalog does.
 
@@ -168,7 +170,7 @@ Combines audit findings, overlapping pairs, and routing failures to propose conc
 skill-tuner gen-evals ./skills -o evals.json
 ```
 
-Generates draft positive prompts from quoted trigger phrases (`「...」` or `"..."`) in descriptions and body headings, plus generic negative prompts verified not to collide with your catalog. **Review and replace these drafts with real user prompts before using scores as ground truth.**
+Generates draft positive prompts from quoted trigger phrases (`「...」` or `"..."`) in descriptions and body headings, plus generic negative prompts verified not to collide with your catalog. **These drafts are derived from the descriptions themselves — effectively writing the exam from the answer key — so scores on them are inherently biased in favor of the current wording. Treat them only as a starting point and replace them with real user prompts before drawing conclusions.**
 
 ---
 

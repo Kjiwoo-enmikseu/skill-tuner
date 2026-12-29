@@ -63,7 +63,7 @@ node bin/skill-tuner.js route examples/skills --evals examples/evals-skill-creat
 
 ```text
 Accuracy 62.5%   F1 57.1%   Precision 100.0%   Recall 40.0%   (5/8)
-Official skill-creator isolated accuracy: 87.5% vs catalog-context accuracy: 62.5%
+Isolated (single-skill) accuracy: 87.5% vs catalog-context accuracy: 62.5%
 
 Failed cases (3)
 FAIL "Create a landing page with balanced typography and clean spacing"
@@ -71,7 +71,9 @@ FAIL "Create a landing page with balanced typography and clean spacing"
 ...
 ```
 
-**这个例子说明了什么：** `ui-design-craft` 单独测试时有 **87.5%** 的触发准确率（这正是官方单技能测试看到的结果），但一旦把描述更宽泛的 `landing-page-studio` 放进同一个目录，准确率立刻跌到 **62.5%**——3 条本该属于它的提示词被隔壁技能抢走。只盯着一个技能改描述，永远发现不了这个问题。
+**说明：** 这是一个用示例技能夹具搭出来的合成小场景，只用来演示「单测过关、进目录被截胡」这个现象，不代表任何真实 harness 的路由准确率。
+
+**这个例子说明了什么：** `ui-design-craft` 单独测试时有 **87.5%** 的触发准确率（这正是单技能隔离测试看到的结果），但一旦把描述更宽泛的 `landing-page-studio` 放进同一个目录，准确率立刻跌到 **62.5%**——3 条本该属于它的提示词被隔壁技能抢走。只盯着一个技能改描述，永远发现不了这个问题。
 
 > **注意：** `examples/skills` 是刻意带有缺陷的测试夹具——`equity-research` 故意保留了失效的 `references/` 路径和硬编码个人路径，因此 `scan examples/skills` 按设计会报出 error（CLI 测试依赖这一点）。不要把它当成干净的技能样板。
 
@@ -111,6 +113,8 @@ skill-tuner suggest ./skills
 # 自动生成 evals.json 草稿（从描述里的「触发词」提取，记得替换成真实用户提示词）
 skill-tuner gen-evals ./skills -o evals.json
 ```
+
+用引号短语（「...」或 `"..."`）生成的正面测试题，本质上是「拿答案出题」，跑出来的分数天然偏向当前描述，只能当起点；要评估真实效果，请替换成真实用户语句。
 
 ### 可选：用真实大模型当路由器（`--llm`）
 
