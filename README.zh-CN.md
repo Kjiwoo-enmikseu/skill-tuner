@@ -109,6 +109,8 @@ FAIL "Create a landing page with balanced typography and clean spacing"
 | [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 4 | 6 | 138 |
 | 本仓库自检（`unwish` + `web-design-craft`） | `main` | 2 | 293 | 147 | 0 | 0 | 0 |
 
+在你自己的目录上跑完，欢迎把结果贴到 [docs/cases](docs/cases/README.md)——误报同样有价值，scan-result 的 issue 模板就是为此准备的。
+
 规模效应就是结论：186 个技能时，仅「装了但还没用」的元信息每轮就要付约 11,400 token，且有 138 对技能在争夺同一批提问（最相似的一对是 `react-native-architecture` ↔ `react-native-design`，余弦 0.732）；20 个技能时同一组数字是 2,084 token 和 2 对。
 
 ```bash

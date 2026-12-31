@@ -131,6 +131,8 @@ Full write-up: <https://kjiwoo-enmikseu.github.io/skill-tuner/benchmark.html> (s
 | [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 4 | 6 | 138 |
 | this repo's own two skills (`unwish` + `web-design-craft`) | `main` | 2 | 293 | 147 | 0 | 0 | 0 |
 
+Ran it on your own catalog? Post the result in [docs/cases](docs/cases/README.md) — false positives are useful too, the scan-result issue template asks for exactly that.
+
 The scale effect is the point: at 186 skills the always-loaded metadata alone costs ~11,400 tokens every turn, and 138 skill pairs compete for the same questions (top pair `react-native-architecture` ↔ `react-native-design` at 0.732 cosine). At 20 skills the same number is 2,084 tokens and 2 pairs.
 
 ```bash

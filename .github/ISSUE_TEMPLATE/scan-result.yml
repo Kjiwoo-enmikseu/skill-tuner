@@ -1,0 +1,48 @@
+name: Share a scan result
+description: Ran skill-tuner on your own skills? Paste what it found — including findings you think are wrong.
+title: "scan: <skill count> skills in <project or install>"
+labels: ["case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for running it. Real-world scans are the only way the static rules get better —
+        **false positives are as valuable as true positives** here.
+        Don't include private paths, internal URLs, or anything you can't share.
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: "npx skill-tuner@latest scan --global"
+    validations:
+      required: true
+  - type: input
+    id: scale
+    attributes:
+      label: How many skills were scanned, and where did they come from?
+      placeholder: "14 skills — ~/.claude/skills (6), one project's .claude/skills (8)"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Summary output
+      description: The last lines of `scan` (or `scan --format json | jq .audit.summary`).
+      render: text
+      placeholder: |
+        skillsScanned: 14
+        totalMetaTokens: 1234
+        counts: { error: 0, warning: 2, info: 1 }
+    validations:
+      required: true
+  - type: textarea
+    id: surprises
+    attributes:
+      label: What looked wrong or surprising?
+      description: Any finding you think is a false positive, or a real problem the tool missed.
+      placeholder: "ST06 fired on a skill that already says 'Use when…' — here is the description…"
+  - type: input
+    id: harness
+    attributes:
+      label: Agent client(s) you use
+      placeholder: "Claude Code 2.1 / Codex CLI / WorkBuddy / Cursor"
