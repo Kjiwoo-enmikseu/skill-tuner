@@ -5,6 +5,7 @@
 English · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/Kjiwoo-enmikseu/skill-tuner/actions/workflows/ci.yml/badge.svg)](https://github.com/Kjiwoo-enmikseu/skill-tuner/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/skill-tuner.svg)](https://www.npmjs.com/package/skill-tuner)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
 
@@ -40,19 +41,25 @@ Skills have become standard infrastructure for coding agents (Claude Code, Codex
 
 ## Quickstart
 
-Requires **Node.js >= 18.17** and `git` (only if running via `npx github:...`).
+Requires **Node.js >= 18.17**. Published on npm as [`skill-tuner`](https://www.npmjs.com/package/skill-tuner).
 
 ### Run without installing
 
 ```bash
 # Audit your current project's skills
-npx --yes github:Kjiwoo-enmikseu/skill-tuner scan .
+npx --yes skill-tuner@latest scan .
 
 # Audit every user-level skill installed on this machine (~/.claude/skills, ~/.agents/skills, ~/.workbuddy/skills, ...)
-npx --yes github:Kjiwoo-enmikseu/skill-tuner scan --global
+npx --yes skill-tuner@latest scan --global
 
 # Generate a standalone HTML report
-npx --yes github:Kjiwoo-enmikseu/skill-tuner route ./skills --evals ./evals.json --format html -o report.html
+npx --yes skill-tuner@latest route ./skills --evals ./evals.json --format html -o report.html
+```
+
+Prefer not to pull from npm? Run from GitHub instead (needs `git`):
+
+```bash
+npx --yes github:Kjiwoo-enmikseu/skill-tuner scan .
 ```
 
 ### Or install from source

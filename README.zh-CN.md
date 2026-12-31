@@ -5,6 +5,7 @@
 [English](README.md) · 简体中文
 
 [![CI](https://github.com/Kjiwoo-enmikseu/skill-tuner/actions/workflows/ci.yml/badge.svg)](https://github.com/Kjiwoo-enmikseu/skill-tuner/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/skill-tuner.svg)](https://www.npmjs.com/package/skill-tuner)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
 
@@ -40,18 +41,20 @@ Skills 正在成为编码 Agent 的标准基础设施（Claude Code、Codex、Cu
 
 ## 快速上手
 
-要求 **Node.js >= 18.17**（通过 `npx github:...` 运行时需要本机有 `git`）。
+要求 **Node.js >= 18.17**。已发布到 npm：[`skill-tuner`](https://www.npmjs.com/package/skill-tuner)。
 
 ```bash
 # 审计当前项目的 skills
-npx --yes github:Kjiwoo-enmikseu/skill-tuner scan .
+npx --yes skill-tuner@latest scan .
 
 # 审计你本机安装的所有用户级技能（~/.claude/skills、~/.agents/skills、~/.workbuddy/skills 等）
-npx --yes github:Kjiwoo-enmikseu/skill-tuner scan --global
+npx --yes skill-tuner@latest scan --global
 
 # 对技能目录跑离线触发路由评测，并导出独立 HTML 报告
-npx --yes github:Kjiwoo-enmikseu/skill-tuner route ./skills --evals ./evals.json --format html -o report.html
+npx --yes skill-tuner@latest route ./skills --evals ./evals.json --format html -o report.html
 ```
+
+不想走 npm 的话，也可以直接从 GitHub 运行（需要本机有 `git`）：`npx --yes github:Kjiwoo-enmikseu/skill-tuner scan .`
 
 也可以克隆后 `npm link` 使用（不会下载任何依赖）。
 
