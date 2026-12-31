@@ -218,7 +218,7 @@ jobs:
 
 ## 开发与贡献
 
-运行 `npm test`（基于 Node 内置 `node:test`，25 个测试，零依赖）。欢迎提交真实技能库上的误报案例与新语言触发词支持，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+运行 `npm test`（基于 Node 内置 `node:test`，29 个测试，零依赖）。欢迎提交真实技能库上的误报案例与新语言触发词支持，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 许可证
 

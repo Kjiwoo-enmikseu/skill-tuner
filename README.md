@@ -288,7 +288,7 @@ This is a **fast, deterministic proxy for the first-pass routing decision**, not
 
 ## Contributing
 
-Contributions are welcome — especially false-positive reports on real skill collections and new language trigger patterns. See [CONTRIBUTING.md](CONTRIBUTING.md). Run tests with `npm test` (uses Node's built-in `node:test`, 25 tests, zero dependencies).
+Contributions are welcome — especially false-positive reports on real skill collections and new language trigger patterns. See [CONTRIBUTING.md](CONTRIBUTING.md). Run tests with `npm test` (uses Node's built-in `node:test`, 29 tests, zero dependencies).
 
 ## License
 

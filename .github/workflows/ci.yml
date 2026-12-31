@@ -13,10 +13,15 @@ jobs:
   test:
     strategy:
       fail-fast: false
+      # macOS is intentionally omitted: GitHub-hosted macOS runners were never
+      # assigned for this repo (jobs cancelled after the 15-minute queue limit),
+      # which turned every run red even though all Linux/Windows jobs passed.
+      # Verify macOS locally with `npm test` before releasing.
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         node: ['20', '22']
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
