@@ -17,6 +17,8 @@ Skills 正在成为编码 Agent 的标准基础设施（Claude Code、Codex、Cu
 
 ![skill-tuner HTML 报告](docs/demo-preview.png)
 
+**在线演示报告：** <https://kjiwoo-enmikseu.github.io/skill-tuner/>
+
 ---
 
 ## 与现有工具的区别

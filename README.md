@@ -17,6 +17,8 @@ Skills have become standard infrastructure for coding agents (Claude Code, Codex
 
 ![skill-tuner HTML report](docs/demo-preview.png)
 
+**Live demo report:** <https://kjiwoo-enmikseu.github.io/skill-tuner/>
+
 ---
 
 ## What makes it different
