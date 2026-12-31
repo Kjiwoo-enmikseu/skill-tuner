@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog benchmark · skill-tuner</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#6a6a6a; --rule:#dcd7ce; --paper:#fbf9f4; --accent:#157f5f; --warn:#b3502a; }
+  * { box-sizing:border-box; }
+  html { font-size:16px; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased; }
+  main { max-width: 62rem; margin:0 auto; padding: 4.5rem 1.5rem 5rem; }
+  h1 { font-family: ui-serif, "Songti SC", Georgia, serif; font-weight:600; font-size:clamp(1.9rem,4vw,2.9rem);
+    line-height:1.2; margin:0 0 .9rem; letter-spacing:-.01em; }
+  .lede { font-size:1.05rem; max-width:44rem; margin:0 0 .4rem; }
+  .sub { color:var(--muted); font-size:.92rem; margin:0 0 3rem; }
+  h2 { font-family: ui-serif, "Songti SC", Georgia, serif; font-size:1.25rem; font-weight:600; margin:3.2rem 0 1rem; }
+  a { color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(21,127,95,.35); }
+  a:hover { border-bottom-color:var(--accent); }
+  code, .num { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  code { font-size:.88em; background:#f1ede4; padding:.12em .36em; border-radius:2px; }
+  .wrap { overflow-x:auto; margin:0 0 1rem; }
+  table { border-collapse:collapse; width:100%; font-size:.94rem; min-width:44rem; }
+  th, td { text-align:left; padding:.68rem .7rem; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { font-weight:600; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted);
+    border-bottom:1px solid var(--ink); white-space:nowrap; }
+  td.n, th.n { text-align:right; font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; white-space:nowrap; }
+  tr.self td { background:#f2f6f2; }
+  .tag { font-size:.72rem; color:var(--muted); }
+  .bad { color:var(--warn); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem 2rem; margin:0 0 1rem; }
+  .card { border-top:1px solid var(--ink); padding-top:.8rem; }
+  .card b { display:block; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:1.7rem; font-weight:600; font-variant-numeric:tabular-nums; }
+  .card span { color:var(--muted); font-size:.86rem; }
+  pre { background:#f3efe6; border-left:2px solid var(--rule); padding:1rem 1.1rem; overflow-x:auto; font-size:.82rem; line-height:1.7; margin:0 0 1rem; }
+  pre code { background:none; padding:0; }
+  .note { color:var(--muted); font-size:.9rem; }
+  ol { padding-left:1.2rem; }
+  li { margin-bottom:.35rem; }
+  hr { border:0; border-top:1px solid var(--rule); margin:3rem 0 1.6rem; }
+  footer { color:var(--muted); font-size:.86rem; display:flex; flex-wrap:wrap; gap:.6rem 1.6rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>三种公开 skill 目录的实测</h1>
+  <p class="lede">用 <code>skill-tuner scan</code> 扫了三个公开 skills 仓库。最直接的三个数字：<strong>186 个技能会在每轮对话开始前固定占掉约 11,439 token</strong>；<strong>138 对技能描述互相重叠</strong>；<strong>11 处引用的文件根本不存在</strong>。</p>
+  <p class="sub">2026-12-31 · skill-tuner v0.1.0 · 所有命令可复现，提交号见下表</p>
+
+  <div class="grid">
+    <div class="card"><b>11,439</b><span>wshobson/agents 每轮固定 token（186 个技能）</span></div>
+    <div class="card"><b>138</b><span>wshobson/agents 中描述相似度 ≥ 0.2 的技能对</span></div>
+    <div class="card"><b>1</b><span>anthropics/skills 的错误：claude-api 描述 1068 字符，超 1024 上限</span></div>
+    <div class="card"><b>0.732</b><span>最相似的一对：react-native-architecture ↔ react-native-design</span></div>
+  </div>
+
+  <h2>汇总</h2>
+  <div class="wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>仓库</th>
+        <th>提交</th>
+        <th class="n">技能数</th>
+        <th class="n">每轮固定 token</th>
+        <th class="n">平均/技能</th>
+        <th class="n">错误</th>
+        <th class="n">警告</th>
+        <th class="n">重叠对 ≥0.2</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="https://github.com/anthropics/skills">anthropics/skills</a></td>
+        <td><code>719bc4d</code></td>
+        <td class="n">20</td>
+        <td class="n">2,084</td>
+        <td class="n">104</td>
+        <td class="n bad">1</td>
+        <td class="n">13</td>
+        <td class="n">2</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/obra/superpowers">obra/superpowers</a></td>
+        <td><code>522986d</code></td>
+        <td class="n">15</td>
+        <td class="n">578</td>
+        <td class="n">39</td>
+        <td class="n bad">2</td>
+        <td class="n">0</td>
+        <td class="n">5</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/wshobson/agents">wshobson/agents</a></td>
+        <td><code>6bd8827</code></td>
+        <td class="n">186</td>
+        <td class="n">11,439</td>
+        <td class="n">62</td>
+        <td class="n bad">11</td>
+        <td class="n">6</td>
+        <td class="n">138</td>
+      </tr>
+      <tr class="self">
+        <td>本仓库自检：<a href="https://github.com/Kjiwoo-enmikseu/unwish">unwish</a> + <a href="https://github.com/Kjiwoo-enmikseu/web-design-craft">web-design-craft</a></td>
+        <td><code>main</code></td>
+        <td class="n">2</td>
+        <td class="n">293</td>
+        <td class="n">147</td>
+        <td class="n">0</td>
+        <td class="n">0</td>
+        <td class="n">0</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">「每轮固定 token」= 所有技能的 name + description 之和（估算值），也就是技能装好之后、用户还没开口时就已进入上下文的量。表内数字取自 <code>--format json</code> 的 <code>audit.summary</code> 与 <code>collision.totalPairsAboveThreshold</code>。</p>
+
+  <h2>各仓库被报出的主要问题</h2>
+  <div class="wrap">
+  <table>
+    <thead>
+      <tr><th>仓库</th><th>规则</th><th>数量</th><th>实例</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>anthropics/skills</td><td><code>ST04</code> 描述过长</td><td class="n">6</td><td><code>claude-api</code> 1068 字符，超过 1024 上限（唯一 error）</td></tr>
+      <tr><td>anthropics/skills</td><td><code>ST10</code> 元数据 token 开销</td><td class="n">6</td><td><code>xlsx</code> 单个技能每轮约 201 token</td></tr>
+      <tr><td>anthropics/skills</td><td><code>ST06</code> 缺触发条件</td><td class="n">2</td><td><code>theme-factory</code>、<code>webapp-testing</code> 只说了是什么，没说何时用</td></tr>
+      <tr><td>obra/superpowers</td><td><code>ST08</code> 断链</td><td class="n">2</td><td><code>writing-skills</code> 引用 <code>scripts/tool.sh</code>，目录下不存在</td></tr>
+      <tr><td>obra/superpowers</td><td><code>ST12</code> 未被引用的参考文件</td><td class="n">4</td><td><code>references/graphviz-conventions.dot</code> 等，SKILL.md 里从未提及</td></tr>
+      <tr><td>wshobson/agents</td><td><code>ST08</code> 断链</td><td class="n">11</td><td><code>architecture-decision-records</code> 引用 <code>0001-use-postgresql.md</code> 等示例文件</td></tr>
+      <tr><td>wshobson/agents</td><td><code>ST12</code> 未被引用的参考文件</td><td class="n">56</td><td>参考文件随仓库分发，但从未从 SKILL.md 链到</td></tr>
+      <tr><td>wshobson/agents</td><td><code>ST11</code> 非标准 frontmatter 字段</td><td class="n">14</td><td><code>version:</code> 不在跨客户端规范内，迁移后会被静默忽略</td></tr>
+      <tr><td>wshobson/agents</td><td><code>ST04</code> / <code>ST05</code> / <code>ST07</code></td><td class="n">6</td><td>描述过长、缺触发短语、缺「不用于什么」的边界</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>重叠最严重的几对</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>仓库</th><th>技能 A</th><th>技能 B</th><th class="n">相似度</th></tr></thead>
+    <tbody>
+      <tr><td>wshobson/agents</td><td><code>react-native-architecture</code></td><td><code>react-native-design</code></td><td class="n">0.732</td></tr>
+      <tr><td>wshobson/agents</td><td><code>javascript-testing-patterns</code></td><td><code>python-testing-patterns</code></td><td class="n">0.674</td></tr>
+      <tr><td>wshobson/agents</td><td><code>python-testing-patterns</code></td><td><code>temporal-python-testing</code></td><td class="n">0.587</td></tr>
+      <tr><td>obra/superpowers</td><td><code>subagent-driven-development</code></td><td><code>test-driven-development</code></td><td class="n">0.495</td></tr>
+      <tr><td>anthropics/skills</td><td><code>algorithmic-art</code></td><td><code>canvas-design</code></td><td class="n">0.284</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">相似度是描述文本的余弦相似度（TF‑IDF 加权，离线计算）。重叠不等于错，但意味着两个技能会争夺同一批提问。</p>
+
+  <h2>复现</h2>
+  <pre><code>git clone --depth 1 https://github.com/anthropics/skills       &amp;&amp; # 719bc4d
+git clone --depth 1 https://github.com/obra/superpowers        &amp;&amp; # 522986d
+git clone --depth 1 https://github.com/wshobson/agents            # 6bd8827
+
+npx skill-tuner@latest scan ./skills       --fail-on none
+npx skill-tuner@latest scan ./superpowers  --fail-on none
+npx skill-tuner@latest scan ./agents       --fail-on none
+npx skill-tuner@latest scan ./skills --format json | jq '.audit.summary'</code></pre>
+  <p class="note">自检行：把 <code>unwish</code> 与 <code>web-design-craft</code> 放进同一个目录再执行 <code>scan</code>，结果 0 error / 0 warning / 1 info（<code>unwish</code> 的描述每轮约 182 token）。</p>
+
+  <h2>读数时注意</h2>
+  <ol class="note">
+    <li>token 是估算值（按字符与中英文权重换算），用于横向比较，不等于具体模型的分词结果。</li>
+    <li>只做离线静态审计与描述相似度，没有调用任何模型；「重叠」是提示，不是判决。</li>
+    <li>这些仓库本身质量都很高。报出的多数是 info（例如未被引用的参考文件），这是整理目录时最容易被忽略的那一类。</li>
+  </ol>
+
+  <hr>
+  <footer>
+    <span><a href="./index.html">← skill-tuner</a></span>
+    <span><a href="./demo-report.html">演示报告</a></span>
+    <span><a href="https://github.com/Kjiwoo-enmikseu/skill-tuner">源码</a></span>
+    <span><a href="https://www.npmjs.com/package/skill-tuner">npm</a></span>
+  </footer>
+</main>
+</body>
+</html>

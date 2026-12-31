@@ -3,10 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=demo-report.html">
-<title>skill-tuner · demo report</title>
+<title>skill-tuner</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#6a6a6a; --rule:#dcd7ce; --paper:#fbf9f4; --accent:#157f5f; }
+  body { margin:0; background:var(--paper); color:var(--ink); line-height:1.65;
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  main { max-width:44rem; margin:0 auto; padding:5rem 1.5rem 5rem; }
+  h1 { font-family: ui-serif, "Songti SC", Georgia, serif; font-size:2.2rem; font-weight:600; margin:0 0 .4rem; }
+  p { margin:0 0 1.2rem; }
+  .muted { color:var(--muted); font-size:.94rem; }
+  a { color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(21,127,95,.35); }
+  a:hover { border-bottom-color:var(--accent); }
+  ul { list-style:none; padding:0; margin:2.4rem 0 2.4rem; }
+  li { border-top:1px solid var(--rule); padding:.9rem 0; display:flex; gap:1rem; justify-content:space-between; flex-wrap:wrap; }
+  li:last-child { border-bottom:1px solid var(--rule); }
+  li span { color:var(--muted); font-size:.9rem; }
+  pre { background:#f3efe6; border-left:2px solid var(--rule); padding:1rem 1.1rem; overflow-x:auto; font-size:.84rem; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+</style>
 </head>
 <body>
-<p><a href="demo-report.html">查看 skill-tuner 演示报告</a></p>
+<main>
+  <h1>skill-tuner</h1>
+  <p>审计 Agent Skill 的目录级工具：静态规则、描述冲突矩阵、每轮固定 token 开销、离线触发路由基准。零依赖，可进 CI。</p>
+  <ul>
+    <li><a href="./benchmark.html">公开 skill 目录实测</a> <span>186 个技能 = 每轮 11,439 token · 138 对重叠</span></li>
+    <li><a href="./demo-report.html">在线演示报告</a> <span>对一个带缺陷的样例目录跑出来的完整报告</span></li>
+    <li><a href="https://github.com/Kjiwoo-enmikseu/skill-tuner">源码与文档</a> <span>MIT</span></li>
+  </ul>
+  <p class="muted">在你的项目里试一次：</p>
+  <pre><code>npx skill-tuner@latest scan .</code></pre>
+  <p class="muted">扫描本机所有已安装技能（<code>~/.claude/skills</code>、<code>~/.agents/skills</code>、<code>~/.workbuddy/skills</code> 等）：</p>
+  <pre><code>npx skill-tuner@latest scan --global</code></pre>
+</main>
 </body>
 </html>

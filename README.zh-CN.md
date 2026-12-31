@@ -18,7 +18,7 @@ Skills 正在成为编码 Agent 的标准基础设施（Claude Code、Codex、Cu
 
 ![skill-tuner HTML 报告](docs/demo-preview.png)
 
-**在线演示报告：** <https://kjiwoo-enmikseu.github.io/skill-tuner/>
+**在线演示报告：** <https://kjiwoo-enmikseu.github.io/skill-tuner/> · **公开目录实测（3 个仓库）**：<https://kjiwoo-enmikseu.github.io/skill-tuner/benchmark.html>
 
 ---
 
@@ -95,6 +95,32 @@ FAIL "Create a landing page with balanced typography and clean spacing"
 - **失效本地文件引用误报为 0**（开发中针对真实语料修掉了三类误报：英文单词 `subscripts/superscripts` 包含子串、URL 域名后的 `assets/` 路径、以及 Markdown 教程示例里的 `[Title](URL)` 占位符）。
 
 另一个有意思的真实观察：**纯英文写的 description，遇到没被覆盖到的中文用户提示词时词法匹配得分为 0**。如果你的用户说中文，description 里最好直接写上中文触发短语（如 `「去 AI 味」`）。
+
+---
+
+## 三个公开 skill 目录的横向实测
+
+完整报告：<https://kjiwoo-enmikseu.github.io/skill-tuner/benchmark.html>（2026-12-31 扫描，数字全部取自 `--format json`）。
+
+| 仓库 | 提交 | 技能数 | 每轮固定 token | 平均/技能 | 错误 | 警告 | 重叠对（≥0.2） |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [anthropics/skills](https://github.com/anthropics/skills) | `719bc4d` | 20 | 2,084 | 104 | 1 | 13 | 2 |
+| [obra/superpowers](https://github.com/obra/superpowers) | `522986d` | 15 | 578 | 39 | 2 | 0 | 5 |
+| [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 11 | 6 | 138 |
+| 本仓库自检（`unwish` + `web-design-craft`） | `main` | 2 | 293 | 147 | 0 | 0 | 0 |
+
+规模效应就是结论：186 个技能时，仅「装了但还没用」的元信息每轮就要付约 11,400 token，且有 138 对技能在争夺同一批提问（最相似的一对是 `react-native-architecture` ↔ `react-native-design`，余弦 0.732）；20 个技能时同一组数字是 2,084 token 和 2 对。
+
+```bash
+git clone --depth 1 https://github.com/anthropics/skills && \
+git clone --depth 1 https://github.com/obra/superpowers && \
+git clone --depth 1 https://github.com/wshobson/agents
+npx skill-tuner@latest scan ./skills      --fail-on none
+npx skill-tuner@latest scan ./superpowers --fail-on none
+npx skill-tuner@latest scan ./agents      --fail-on none
+```
+
+token 是按字符估算的近似值，路由是离线词法匹配；两者都适合横向比较，不是具体模型的精确计数。
 
 ---
 

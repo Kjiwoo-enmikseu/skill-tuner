@@ -18,7 +18,7 @@ Skills have become standard infrastructure for coding agents (Claude Code, Codex
 
 ![skill-tuner HTML report](docs/demo-preview.png)
 
-**Live demo report:** <https://kjiwoo-enmikseu.github.io/skill-tuner/>
+**Live demo report:** <https://kjiwoo-enmikseu.github.io/skill-tuner/> · **Catalog benchmark (3 public repos):** <https://kjiwoo-enmikseu.github.io/skill-tuner/benchmark.html>
 
 ---
 
@@ -117,6 +117,32 @@ Measured results:
 - **0 false-positive broken local file links** after boundary tuning (real-world checks caught `subscripts/superscripts` prose, `academy.claude.com/assets/...` URLs, and `[Title](URL)` placeholders — we added regression handling for all three).
 
 We also found that on purely English-written descriptions, Chinese-only prompts in uncovered domains scored **0** on lexical routing — a useful reminder to include native trigger terms for the languages your users actually speak.
+
+---
+
+## Catalog benchmark: three public skill repositories
+
+Full write-up: <https://kjiwoo-enmikseu.github.io/skill-tuner/benchmark.html> (scanned 2026-12-31; every number comes straight from `--format json`).
+
+| Repository | Commit | Skills | Fixed tokens / turn | Avg / skill | Errors | Warnings | Overlapping pairs (≥0.2) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [anthropics/skills](https://github.com/anthropics/skills) | `719bc4d` | 20 | 2,084 | 104 | 1 | 13 | 2 |
+| [obra/superpowers](https://github.com/obra/superpowers) | `522986d` | 15 | 578 | 39 | 2 | 0 | 5 |
+| [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 11 | 6 | 138 |
+| this repo's own two skills (`unwish` + `web-design-craft`) | `main` | 2 | 293 | 147 | 0 | 0 | 0 |
+
+The scale effect is the point: at 186 skills the always-loaded metadata alone costs ~11,400 tokens every turn, and 138 skill pairs compete for the same questions (top pair `react-native-architecture` ↔ `react-native-design` at 0.732 cosine). At 20 skills the same number is 2,084 tokens and 2 pairs.
+
+```bash
+git clone --depth 1 https://github.com/anthropics/skills && \
+git clone --depth 1 https://github.com/obra/superpowers && \
+git clone --depth 1 https://github.com/wshobson/agents
+npx skill-tuner@latest scan ./skills      --fail-on none
+npx skill-tuner@latest scan ./superpowers --fail-on none
+npx skill-tuner@latest scan ./agents      --fail-on none
+```
+
+Numbers are estimates (character-based token approximation) and the router is offline lexical matching — treat both as relative signals, not model-exact counts.
 
 ---
 
