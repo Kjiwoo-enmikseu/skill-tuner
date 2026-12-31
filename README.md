@@ -284,7 +284,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Audit skills & benchmark routing
-        uses: Kjiwoo-enmikseu/skill-tuner@v0.1.0
+        uses: Kjiwoo-enmikseu/skill-tuner@v0.1.1
         with:
           path: ./skills
           evals: ./evals.json      # optional; omit to run static audit only
