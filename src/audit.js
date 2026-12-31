@@ -94,18 +94,21 @@ export function auditSkill(skill) {
     findings.push(finding('ST07', skill, skill.bodyStartLine, `SKILL.md body is ${skill.bodyLines} lines (progressive disclosure guideline: <500).`, 'Move long checklists, templates, and tables into `references/*.md` and link them.'));
   }
 
-  // ST08 broken local references (Markdown links + resource paths in text/code)
+  // ST08 broken local references (Markdown links + resource paths in prose and runnable code)
+  // Illustrative fences (directory trees, python/markdown snippets) are blanked out first so
+  // example paths in docs are not mistaken for shipped files.
   const body = skill.body || '';
+  const maskedBody = maskIllustrativeFences(body);
   const referencedPaths = new Set();
   const checkedRefs = new Set();
   const mdLinkRe = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
-  for (const m of body.matchAll(mdLinkRe)) {
+  for (const m of maskedBody.matchAll(mdLinkRe)) {
     checkLocalRef(m[1], skill, findings, lineOfText(skill.raw, m[1]), referencedPaths, checkedRefs, true);
   }
   // Explicit resource prefixes, with or without backticks.
   // Lookbehind avoids matching inside URLs (example.com/assets/...) or words (subscripts/...).
   const resPathRe = /(?<![A-Za-z0-9./:-])(?:references|scripts|assets)\/[A-Za-z0-9_][A-Za-z0-9_./-]*/g;
-  for (const m of body.matchAll(resPathRe)) {
+  for (const m of maskedBody.matchAll(resPathRe)) {
     const clean = m[0].replace(/[.,;:)\]}>`]+$/g, '').replace(/\/+$/g, '');
     if (clean.endsWith('/') || !clean.split('/').pop()) continue;
     checkLocalRef(clean, skill, findings, lineOfText(skill.raw, m[0]), referencedPaths, checkedRefs, false);
@@ -149,6 +152,39 @@ export function auditSkill(skill) {
   return findings;
 }
 
+// Fence languages that describe commands the reader is expected to run. References inside
+// these blocks are treated as real dependencies; other fences (directory trees, python,
+// markdown, plain) are documentation examples and are masked out before ST08 scanning.
+const RUNNABLE_FENCE_LANGS = new Set(['bash', 'sh', 'shell', 'zsh', 'console', 'shellsession', 'cmd', 'powershell', 'ps1']);
+const PLACEHOLDER_BASENAMES = /^(tool|script|example|sample|demo|foo|bar|baz)\.(sh|bash|zsh|py|js|mjs|cjs|ts)$/i;
+
+function maskIllustrativeFences(body) {
+  const lines = body.split('\n');
+  const out = [];
+  let fence = null;
+  for (const line of lines) {
+    const m = line.match(/^\s*(`{3,}|~{3,})\s*([^\s`]*)/);
+    if (m) {
+      if (!fence) {
+        fence = { marker: m[1][0], lang: (m[2] || '').toLowerCase() };
+        out.push(line);
+        continue;
+      }
+      if (m[1][0] === fence.marker) {
+        fence = null;
+        out.push(line);
+        continue;
+      }
+    }
+    if (fence && !RUNNABLE_FENCE_LANGS.has(fence.lang)) {
+      out.push('');
+      continue;
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+}
+
 function checkLocalRef(rawRef, skill, findings, line, referencedSet, checkedRefs, isMarkdownLink) {
   let ref = rawRef.trim().replace(/^<|>$/g, '');
   if (!ref || /^(https?:|mailto:|file:|data:|tel:|#)/i.test(ref)) return;
@@ -160,6 +196,12 @@ function checkLocalRef(rawRef, skill, findings, line, referencedSet, checkedRefs
   if (/^[A-Z_]{3,}$/.test(ref)) return;
   try { ref = decodeURIComponent(ref); } catch { /* keep */ }
   const normalized = ref.replace(/\\/g, '/').replace(/^\.\//, '');
+  // Generic placeholder paths in prose (e.g. `scripts/tool.sh`) are documentation
+  // examples when the skill ships no directory of that kind at all.
+  const topDir = normalized.split('/')[0];
+  const needsPath = normalized.includes('/');
+  const shipsTopDir = (skill.files || []).some((f) => f.startsWith(`${topDir}/`));
+  if (!isMarkdownLink && needsPath && !shipsTopDir && PLACEHOLDER_BASENAMES.test(path.basename(normalized))) return;
   referencedSet.add(normalized);
   const dedupeKey = `${line}:${normalized}`;
   if (checkedRefs.has(dedupeKey)) return;

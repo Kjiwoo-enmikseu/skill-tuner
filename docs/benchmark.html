@@ -46,8 +46,8 @@
 <body>
 <main>
   <h1>三种公开 skill 目录的实测</h1>
-  <p class="lede">用 <code>skill-tuner scan</code> 扫了三个公开 skills 仓库。最直接的三个数字：<strong>186 个技能会在每轮对话开始前固定占掉约 11,439 token</strong>；<strong>138 对技能描述互相重叠</strong>；<strong>11 处引用的文件根本不存在</strong>。</p>
-  <p class="sub">2026-12-31 · skill-tuner v0.1.0 · 所有命令可复现，提交号见下表</p>
+  <p class="lede">用 <code>skill-tuner scan</code> 扫了三个公开 skills 仓库。最直接的三个数字：<strong>186 个技能会在每轮对话开始前固定占掉约 11,439 token</strong>；<strong>138 对技能描述互相重叠</strong>；<strong>4 处引用的文件根本不存在</strong>。</p>
+  <p class="sub">2026-12-31 · skill-tuner v0.1.1 · 所有命令可复现，提交号见下表</p>
 
   <div class="grid">
     <div class="card"><b>11,439</b><span>wshobson/agents 每轮固定 token（186 个技能）</span></div>
@@ -88,7 +88,7 @@
         <td class="n">15</td>
         <td class="n">578</td>
         <td class="n">39</td>
-        <td class="n bad">2</td>
+        <td class="n">0</td>
         <td class="n">0</td>
         <td class="n">5</td>
       </tr>
@@ -98,7 +98,7 @@
         <td class="n">186</td>
         <td class="n">11,439</td>
         <td class="n">62</td>
-        <td class="n bad">11</td>
+        <td class="n bad">4</td>
         <td class="n">6</td>
         <td class="n">138</td>
       </tr>
@@ -127,9 +127,8 @@
       <tr><td>anthropics/skills</td><td><code>ST04</code> 描述过长</td><td class="n">6</td><td><code>claude-api</code> 1068 字符，超过 1024 上限（唯一 error）</td></tr>
       <tr><td>anthropics/skills</td><td><code>ST10</code> 元数据 token 开销</td><td class="n">6</td><td><code>xlsx</code> 单个技能每轮约 201 token</td></tr>
       <tr><td>anthropics/skills</td><td><code>ST06</code> 缺触发条件</td><td class="n">2</td><td><code>theme-factory</code>、<code>webapp-testing</code> 只说了是什么，没说何时用</td></tr>
-      <tr><td>obra/superpowers</td><td><code>ST08</code> 断链</td><td class="n">2</td><td><code>writing-skills</code> 引用 <code>scripts/tool.sh</code>，目录下不存在</td></tr>
       <tr><td>obra/superpowers</td><td><code>ST12</code> 未被引用的参考文件</td><td class="n">4</td><td><code>references/graphviz-conventions.dot</code> 等，SKILL.md 里从未提及</td></tr>
-      <tr><td>wshobson/agents</td><td><code>ST08</code> 断链</td><td class="n">11</td><td><code>architecture-decision-records</code> 引用 <code>0001-use-postgresql.md</code> 等示例文件</td></tr>
+      <tr><td>wshobson/agents</td><td><code>ST08</code> 断链</td><td class="n">4</td><td><code>grounded-vault</code> 让你运行 <code>scripts/check_vault.py</code>，目录里没有这个脚本；另有 3 处 <code>references/*.md</code> 不存在</td></tr>
       <tr><td>wshobson/agents</td><td><code>ST12</code> 未被引用的参考文件</td><td class="n">56</td><td>参考文件随仓库分发，但从未从 SKILL.md 链到</td></tr>
       <tr><td>wshobson/agents</td><td><code>ST11</code> 非标准 frontmatter 字段</td><td class="n">14</td><td><code>version:</code> 不在跨客户端规范内，迁移后会被静默忽略</td></tr>
       <tr><td>wshobson/agents</td><td><code>ST04</code> / <code>ST05</code> / <code>ST07</code></td><td class="n">6</td><td>描述过长、缺触发短语、缺「不用于什么」的边界</td></tr>
@@ -162,6 +161,15 @@ npx skill-tuner@latest scan ./superpowers  --fail-on none
 npx skill-tuner@latest scan ./agents       --fail-on none
 npx skill-tuner@latest scan ./skills --format json | jq '.audit.summary'</code></pre>
   <p class="note">自检行：把 <code>unwish</code> 与 <code>web-design-craft</code> 放进同一个目录再执行 <code>scan</code>，结果 0 error / 0 warning / 1 info（<code>unwish</code> 的描述每轮约 182 token）。</p>
+
+  <h2>第一版数字是错的</h2>
+  <p>第一遍扫描报出 <strong>13 处断链</strong>（obra 2 处、wshobson 11 处）。逐条打开原文核对后，其中 9 处不是真问题：</p>
+  <ul>
+    <li>4 处有“目录树”图：<code>0001-use-postgresql.md</code> 之类是在展示 <code>docs/adr/</code> 长什么样，不是随包分发的文件；</li>
+    <li>3 处在 <code>python</code> 代码块注释里写着“See references/…”，只是讲解；</li>
+    <li>2 处是通用占位命令 <code>bash scripts/tool.sh</code>，作者在讲“要用解释器调用脚本”这件事本身。</li>
+  </ul>
+  <p>于是把规则改成：<code>ST08</code> 只把「散文里点名的路径」和「<code>bash</code>/<code>sh</code> 等可执行代码块里出现的路径」当作真实依赖，示例性的目录树、说明性代码块、通用占位文件名不再计入。改完重跑，13 → 4，剩下的 4 处打开核对确实存在（例如 <code>grounded-vault</code> 让你运行 <code>scripts/check_vault.py</code>，它只随包附了一个 <code>references/details.md</code>）。这两条规则变化都进了测试，所以这个页面上的数字版本是 <code>v0.1.1</code>。</p>
 
   <h2>读数时注意</h2>
   <ol class="note">

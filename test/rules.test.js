@@ -113,3 +113,38 @@ test('collision matrix, suggestions, eval scaffold and SARIF report cover all 13
   assert.equal(sarif.runs[0].tool.driver.rules.length, 13);
   assert.ok(sarif.runs[0].results.length >= audit.findings.length);
 });
+
+test('ST08 ignores illustrative directory trees and doc snippets', () => {
+  const tree = [
+    'Read [guide](references/guide.md) for the workflow.',
+    '',
+    '```',
+    'my-skill/',
+    '├── scripts/example.sh',
+    '└── assets/logo.png',
+    '```',
+    '',
+    '```python',
+    '# See references/not-shipped.md for the full walkthrough',
+    'print(1)',
+    '```',
+    '',
+    'Invoke it via `bash scripts/tool.sh` (placeholder command name).',
+  ].join('\n');
+  const findings = auditInline(skillMd({ body: tree }), { 'references/guide.md': 'ok' });
+  assert.equal(findings.filter((f) => f.ruleId === 'ST08').length, 0, JSON.stringify(findings));
+});
+
+test('ST08 still reports missing files referenced from runnable commands', () => {
+  const body = [
+    'Read [guide](references/guide.md) before running `scripts/run.py`.',
+    '',
+    '```bash',
+    'python3 scripts/check_vault.py --strict',
+    '```',
+  ].join('\n');
+  const findings = auditInline(skillMd({ body }), CLEAN_FILES);
+  const st08 = findings.filter((f) => f.ruleId === 'ST08');
+  assert.equal(st08.length, 1);
+  assert.match(st08[0].message, /scripts\/check_vault\.py/);
+});

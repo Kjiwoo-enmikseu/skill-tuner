@@ -127,8 +127,8 @@ Full write-up: <https://kjiwoo-enmikseu.github.io/skill-tuner/benchmark.html> (s
 | Repository | Commit | Skills | Fixed tokens / turn | Avg / skill | Errors | Warnings | Overlapping pairs (≥0.2) |
 |---|---|---:|---:|---:|---:|---:|---:|
 | [anthropics/skills](https://github.com/anthropics/skills) | `719bc4d` | 20 | 2,084 | 104 | 1 | 13 | 2 |
-| [obra/superpowers](https://github.com/obra/superpowers) | `522986d` | 15 | 578 | 39 | 2 | 0 | 5 |
-| [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 11 | 6 | 138 |
+| [obra/superpowers](https://github.com/obra/superpowers) | `522986d` | 15 | 578 | 39 | 0 | 0 | 5 |
+| [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 4 | 6 | 138 |
 | this repo's own two skills (`unwish` + `web-design-craft`) | `main` | 2 | 293 | 147 | 0 | 0 | 0 |
 
 The scale effect is the point: at 186 skills the always-loaded metadata alone costs ~11,400 tokens every turn, and 138 skill pairs compete for the same questions (top pair `react-native-architecture` ↔ `react-native-design` at 0.732 cosine). At 20 skills the same number is 2,084 tokens and 2 pairs.
@@ -143,6 +143,8 @@ npx skill-tuner@latest scan ./agents      --fail-on none
 ```
 
 Numbers are estimates (character-based token approximation) and the router is offline lexical matching — treat both as relative signals, not model-exact counts.
+
+One calibration note: the first pass reported 13 broken links (2 in superpowers, 11 in agents). Nine were documentation examples — directory trees, `python` comments saying "See references/…", and a generic `bash scripts/tool.sh` placeholder — so `ST08` now ignores illustrative fences and placeholder names, which brings the count to 4 real ones (e.g. `grounded-vault` tells you to run `scripts/check_vault.py` that it never ships). Both rules have regression tests, and the numbers above are from `v0.1.1`.
 
 ---
 
@@ -323,7 +325,7 @@ This is a **fast, deterministic proxy for the first-pass routing decision**, not
 
 ## Contributing
 
-Contributions are welcome — especially false-positive reports on real skill collections and new language trigger patterns. See [CONTRIBUTING.md](CONTRIBUTING.md). Run tests with `npm test` (uses Node's built-in `node:test`, 29 tests, zero dependencies).
+Contributions are welcome — especially false-positive reports on real skill collections and new language trigger patterns. See [CONTRIBUTING.md](CONTRIBUTING.md). Run tests with `npm test` (uses Node's built-in `node:test`, 31 tests, zero dependencies).
 
 ## License
 

@@ -105,8 +105,8 @@ FAIL "Create a landing page with balanced typography and clean spacing"
 | 仓库 | 提交 | 技能数 | 每轮固定 token | 平均/技能 | 错误 | 警告 | 重叠对（≥0.2） |
 |---|---|---:|---:|---:|---:|---:|---:|
 | [anthropics/skills](https://github.com/anthropics/skills) | `719bc4d` | 20 | 2,084 | 104 | 1 | 13 | 2 |
-| [obra/superpowers](https://github.com/obra/superpowers) | `522986d` | 15 | 578 | 39 | 2 | 0 | 5 |
-| [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 11 | 6 | 138 |
+| [obra/superpowers](https://github.com/obra/superpowers) | `522986d` | 15 | 578 | 39 | 0 | 0 | 5 |
+| [wshobson/agents](https://github.com/wshobson/agents) | `6bd8827` | 186 | 11,439 | 62 | 4 | 6 | 138 |
 | 本仓库自检（`unwish` + `web-design-craft`） | `main` | 2 | 293 | 147 | 0 | 0 | 0 |
 
 规模效应就是结论：186 个技能时，仅「装了但还没用」的元信息每轮就要付约 11,400 token，且有 138 对技能在争夺同一批提问（最相似的一对是 `react-native-architecture` ↔ `react-native-design`，余弦 0.732）；20 个技能时同一组数字是 2,084 token 和 2 对。
@@ -121,6 +121,8 @@ npx skill-tuner@latest scan ./agents      --fail-on none
 ```
 
 token 是按字符估算的近似值，路由是离线词法匹配；两者都适合横向比较，不是具体模型的精确计数。
+
+一处校准记录：第一遍扫描报出 13 处断链（superpowers 2 处、agents 11 处），逐条核对后 9 处是文档示例——目录树、`python` 代码块里“See references/…”的注释、以及通用占位命令 `bash scripts/tool.sh`。因此 `ST08` 改为忽略示例性代码块与占位文件名，实际剩下 4 处（例如 `grounded-vault` 让你运行 `scripts/check_vault.py`，但它从未随包提供）。两条规则都补了回归测试，上表数字取自 `v0.1.1`。
 
 ---
 
@@ -249,7 +251,7 @@ jobs:
 
 ## 开发与贡献
 
-运行 `npm test`（基于 Node 内置 `node:test`，29 个测试，零依赖）。欢迎提交真实技能库上的误报案例与新语言触发词支持，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+运行 `npm test`（基于 Node 内置 `node:test`，31 个测试，零依赖）。欢迎提交真实技能库上的误报案例与新语言触发词支持，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 许可证
 
