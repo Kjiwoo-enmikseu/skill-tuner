@@ -332,3 +332,7 @@ Contributions are welcome — especially false-positive reports on real skill co
 ## License
 
 [MIT](LICENSE)
+
+---
+
+Part of the [Kjiwoo-enmikseu agent toolchain](https://kjiwoo-enmikseu.github.io/) — flagship tools: **[agent-guard](https://github.com/Kjiwoo-enmikseu/agent-guard)** (pre-delivery checkup entry) and **[skill-tuner](https://github.com/Kjiwoo-enmikseu/skill-tuner)** (skill catalog audit). MIT.
