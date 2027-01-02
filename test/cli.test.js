@@ -99,3 +99,30 @@ test('CLI skill-creator format eval requires --skill or infers from folder evals
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('CLI: -f json, invalid options and clean stdout with -o', () => {
+  const short = run(['scan', EXAMPLES, '-f', 'json', '--fail-on', 'none']);
+  assert.equal(short.status, 0, short.stderr);
+  assert.equal(JSON.parse(short.stdout).audit.summary.skillsScanned, 5);
+
+  for (const args of [
+    ['scan', EXAMPLES, '--fail-on', 'bogus'],
+    ['scan', EXAMPLES, '--threshold', 'abc'],
+    ['scan', EXAMPLES, '-f'],
+    ['README.md'],
+  ]) {
+    const r = run(args);
+    assert.equal(r.status, 2, `expected exit 2 for ${args.join(' ')}`);
+  }
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'st-json-out-'));
+  try {
+    const out = path.join(tmp, 'report.json');
+    const r = run(['scan', EXAMPLES, '-f', 'json', '-o', out, '--fail-on', 'none']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), '');
+    assert.equal(JSON.parse(fs.readFileSync(out, 'utf8')).audit.summary.skillsScanned, 5);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

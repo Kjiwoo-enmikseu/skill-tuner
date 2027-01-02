@@ -1,6 +1,6 @@
 {
   "name": "skill-tuner",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Catalog-level routing benchmark, collision matrix, and static auditor for Agent Skills (SKILL.md). Offline by default, zero dependencies.",
   "type": "module",
   "bin": {

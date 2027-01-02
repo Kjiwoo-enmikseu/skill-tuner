@@ -86,16 +86,35 @@ export function parseArgs(argv) {
     };
     if (a === '--evals') { opts.evals.push(next()); continue; }
     if (a === '--skill') { opts.skill = next(); continue; }
-    if (a === '--threshold') { opts.threshold = parseFloat(next()); continue; }
-    if (a === '--overlap') { opts.overlap = parseFloat(next()); continue; }
-    if (a === '--format') { opts.format = next(); continue; }
+    if (a === '--threshold' || a === '--overlap' || a === '--min-accuracy') {
+      const raw = next();
+      const num = Number(raw);
+      if (raw.trim() === '' || !Number.isFinite(num) || num < 0 || num > (a === '--threshold' ? 1 : a === '--overlap' ? 1 : 1)) {
+        throw new Error(`Invalid ${a}: ${raw} (expected a number between 0 and 1)`);
+      }
+      if (a === '--threshold') opts.threshold = num;
+      else if (a === '--overlap') opts.overlap = num;
+      else opts.minAccuracy = num;
+      continue;
+    }
+    if (a === '-f' || a === '--format') { opts.format = next(); continue; }
     if (a === '-o' || a === '--output') { opts.output = next(); continue; }
-    if (a === '--fail-on') { opts.failOn = next(); continue; }
-    if (a === '--min-accuracy') { opts.minAccuracy = parseFloat(next()); continue; }
-    if (a.startsWith('--')) throw new Error(`Unknown option: ${a}`);
+    if (a === '--fail-on') {
+      opts.failOn = next();
+      if (!['error', 'warning', 'none'].includes(opts.failOn)) {
+        throw new Error(`Unknown --fail-on: ${opts.failOn} (use error, warning or none)`);
+      }
+      continue;
+    }
+    if (a.startsWith('-')) throw new Error(`Unknown option: ${a}`);
     opts.paths.push(a);
   }
-  if (command === null) opts.help = true;
+  if (command === null) {
+    if (opts.paths.length || opts.global) {
+      throw new Error(`Unknown command: ${opts.paths[0] || '--global'}. Use scan, route, matrix, suggest or gen-evals (or --help).`);
+    }
+    if (!opts.help && !opts.version) opts.help = true;
+  }
 
   if (!opts.color || process.env.NO_COLOR || (!opts.output && !process.stdout.isTTY && opts.format === 'terminal')) {
     // Keep ANSI in terminal when TTY, strip when piped unless NO_COLOR unset
@@ -120,8 +139,7 @@ function writeOrPrint(content, opts) {
     const outPath = path.resolve(opts.output);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, content, 'utf8');
-    if (opts.format !== 'json') console.log(`Report written to ${outPath}`);
-    else console.log(outPath);
+    console.error(`Report written to ${outPath}`);
   } else {
     process.stdout.write(content + (content.endsWith('\n') ? '' : '\n'));
   }
